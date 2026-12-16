@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <title>Coimbatore Weather Briefing — {{ date_label }}</title>
+  <style type="text/css">
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #eef2f6;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #1e293b;
+      -webkit-text-size-adjust: 100%;
+      -ms-text-size-adjust: 100%;
+    }
+    table {
+      border-collapse: collapse;
+    }
+    .email-wrapper {
+      width: 100%;
+      background-color: #eef2f6;
+      padding: 24px 12px;
+    }
+    .email-container {
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+    }
+    .section-pad {
+      padding: 20px 24px;
+    }
+    .card {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .metric-cell {
+      width: 33.33%;
+      padding: 6px;
+      vertical-align: top;
+    }
+    .two-col-cell {
+      width: 50%;
+      padding: 6px;
+      vertical-align: top;
+    }
+    .forecast-table th {
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 10px 8px;
+      text-align: left;
+    }
+    .forecast-table td {
+      font-size: 12px;
+      color: #334155;
+      padding: 9px 8px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .forecast-row-alt {
+      background-color: #f8fafc;
+    }
+    @media only screen and (max-width: 620px) {
+      .email-wrapper {
+        padding: 10px 6px !important;
+      }
+      .section-pad {
+        padding: 16px 14px !important;
+      }
+      .metric-cell {
+        display: block !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 4px 0 !important;
+      }
+      .two-col-cell {
+        display: block !important;
+        width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 5px 0 !important;
+      }
+      .hero-temp {
+        font-size: 38px !important;
+      }
+      .forecast-table th,
+      .forecast-table td {
+        padding: 7px 5px !important;
+        font-size: 11px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <table role="presentation" class="email-wrapper" width="100%" cellspacing="0" cellpadding="0">
+    <tr>
+      <td align="center">
+        <table role="presentation" class="email-container" width="680" cellspacing="0" cellpadding="0">
+
+          <!-- 1. WEATHER BRIEFING HEADER -->
+          <tr>
+            <td style="background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0284c7 100%); background-color: #0f172a; padding: 26px 24px; color: #ffffff;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="vertical-align: top;">
+                    <div style="font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #93c5fd; margin-bottom: 6px;">
+                      Daily Automated Weather Briefing
+                    </div>
+                    <h1 style="margin: 0 0 6px 0; font-size: 22px; font-weight: 700; color: #ffffff;">
+                      {{ briefing.city_name }}
+                    </h1>
+                    <div style="font-size: 13px; color: #cbd5e1;">
+                      {{ date_label }} &bull; Updated {{ time_label }} IST
+                    </div>
+                    <div style="margin-top: 10px; font-size: 12px; color: #e2e8f0;">
+                      High: <strong>{{ "%.1f"|format(briefing.temp_max_c) }}&deg;C</strong> &nbsp;|&nbsp;
+                      Low: <strong>{{ "%.1f"|format(briefing.temp_min_c) }}&deg;C</strong> &nbsp;|&nbsp;
+                      Sunrise: <strong>{{ briefing.sunrise_time }}</strong> &nbsp;|&nbsp;
+                      Sunset: <strong>{{ briefing.sunset_time }}</strong>
+                    </div>
+                  </td>
+                  <td align="right" style="vertical-align: middle; text-align: right; white-space: nowrap; padding-left: 12px;">
+                    <div class="hero-temp" style="font-size: 44px; font-weight: 800; line-height: 1; color: #ffffff;">
+                      {{ "%.1f"|format(briefing.current.temperature_c) }}&deg;C
+                    </div>
+                    <div style="margin-top: 6px; display: inline-block; background-color: rgba(255,255,255,0.16); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: #f8fafc;">
+                      {{ briefing.current.condition }}
+                    </div>
+                  </td>
+                </tr>
+              </table>
+
+              <div style="margin-top: 18px; background-color: rgba(15, 23, 42, 0.42); border-left: 3px solid #38bdf8; border-radius: 6px; padding: 12px 14px;">
+                <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #7dd3fc; margin-bottom: 4px;">
+                  Executive Summary ({{ briefing.guidance.summary_source }})
+                </div>
+                <div style="font-size: 13.5px; line-height: 1.55; color: #f1f5f9;">
+                  {{ briefing.guidance.executive_summary }}
+                </div>
+              </div>
+            </td>
+          </tr>
+
+          <!-- 10. IMPORTANT WEATHER ALERTS (IF AVAILABLE) -->
+          <tr>
+            <td class="section-pad" style="padding-bottom: 6px;">
+              <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; margin-bottom: 10px;">
+                Important Weather Alerts
+              </div>
+              {% if briefing.guidance.alerts %}
+                {% for alert in briefing.guidance.alerts %}
+                  {% set is_high = alert.severity == 'high' %}
+                  <div style="margin-bottom: 10px; padding: 12px 14px; border-radius: 8px; border-left: 4px solid {{ '#dc2626' if is_high else '#d97706' }}; background-color: {{ '#fef2f2' if is_high else '#fffbeb' }}; border-top: 1px solid {{ '#fecaca' if is_high else '#fde68a' }}; border-right: 1px solid {{ '#fecaca' if is_high else '#fde68a' }}; border-bottom: 1px solid {{ '#fecaca' if is_high else '#fde68a' }};">
+                    <div style="font-size: 13px; font-weight: 700; color: {{ '#991b1b' if is_high else '#92400e' }}; margin-bottom: 3px;">
+                      {{ 'HIGH ALERT: ' if is_high else 'ADVISORY: ' }}{{ alert.title }}
+                    </div>
+                    <div style="font-size: 12.5px; line-height: 1.45; color: {{ '#7f1d1d' if is_high else '#78350f' }};">
+                      {{ alert.message }}
+                    </div>
+                  </div>
+                {% endfor %}
+              {% else %}
+                <div style="padding: 11px 14px; border-radius: 8px; border-left: 4px solid #16a34a; background-color: #f0fdf4; border-top: 1px solid #bbf7d0; border-right: 1px solid #bbf7d0; border-bottom: 1px solid #bbf7d0;">
+                  <div style="font-size: 13px; font-weight: 600; color: #166534;">
+                    No Severe Weather Alerts Active
+                  </div>
+                  <div style="font-size: 12.5px; color: #15803d; margin-top: 2px;">
+                    No extreme rain, storm, wind, or heat warnings triggered for Coimbatore in the next 24 hours.
+                  </div>
+                </div>
+              {% endif %}
+            </td>
+          </tr>
+
+          <!-- 2. CURRENT WEATHER CONDITIONS -->
+          <tr>
+            <td class="section-pad" style="padding-top: 14px; padding-bottom: 10px;">
+              <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; margin-bottom: 10px;">
+                Current Weather Conditions
+              </div>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td class="metric-cell">
+                    <div class="card">
+                      <div style="font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 600;">Condition</div>
+                      <div style="font-size: 16px; font-weight: 700; color: #0f172a; margin-top: 4px;">{{ briefing.current.condition }}</div>
+                    </div>
+                  </td>
+                  <td class="metric-cell">
+                    <div class="card">
+                      <div style="font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 600;">Temperature</div>
+                      <div style="font-size: 16px; font-weight: 700; color: #0f172a; margin-top: 4px;">{{ "%.1f"|format(briefing.current.temperature_c) }}&deg;C</div>
+                    </div>
+                  </td>
+                  <td class="metric-cell">
+                    <div class="card">
+                      <div style="font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 600;">Feels Like</div>
+                      <div style="font-size: 16px; font-weight: 700; color: #0f172a; margin-top: 4px;">{{ "%.1f"|format(briefing.current.feels_like_c) }}&deg;C</div>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="metric-cell">
+                    <div class="card">
+                      <div style="font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 600;">Relative Humidity</div>
+                      <div style="font-size: 16px; font-weight: 700; color: #0f172a; margin-top: 4px;">{{ briefing.current.humidity_pct }}%</div>
+                    </div>
+                  </td>
+                  <td class="metric-cell">
+                    <div class="card">
+                      <div style="font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 600;">Rain Probability</div>
+                      <div style="font-size: 16px; font-weight: 700; color: #0369a1; margin-top: 4px;">{{ briefing.current.rain_probability_pct }}%</div>
+                    </div>
+                  </td>
+                  <td class="metric-cell">
+                    <div class="card">
+                      <div style="font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 600;">Rainfall</div>
+                      <div style="font-size: 16px; font-weight: 700; color: #0369a1; margin-top: 4px;">{{ "%.2f"|format(briefing.current.rainfall_mm) }} mm</div>
+                    </div>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="metric-cell">
+                    <div class="card">
+                      <div style="font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 600;">Cloud Cover</div>
+                      <div style="font-size: 16px; font-weight: 700; color: #0f172a; margin-top: 4px;">{{ briefing.current.cloud_cover_pct }}%</div>
+                    </div>
+                  </td>
+                  <td class="metric-cell">
+                    <div class="card">
+                      <div style="font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 600;">Wind Speed</div>
+                      <div style="font-size: 16px; font-weight: 700; color: #0f172a; margin-top: 4px;">{{ "%.1f"|format(briefing.current.wind_speed_kmh) }} km/h</div>
+                    </div>
+                  </td>
+                  <td class="metric-cell">
+                    <div class="card">
+                      <div style="font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 600;">UV Index</div>
+                      <div style="font-size: 16px; font-weight: 700; color: #b45309; margin-top: 4px;">{{ "%.1f"|format(briefing.current.uv_index) }}</div>
+                    </div>
+                  </td>
+                </tr>
+                {% if briefing.air_quality %}
+                <tr>
+                  <td colspan="3" style="padding: 6px;">
+                    <div class="card" style="background-color: #f0f9ff; border-color: #bae6fd;">
+                      <div style="font-size: 11px; color: #0369a1; text-transform: uppercase; font-weight: 700;">Air Quality Index (Open-Meteo)</div>
+                      <div style="font-size: 14px; font-weight: 700; color: #0c4a6e; margin-top: 4px;">
+                        US AQI {{ briefing.air_quality.us_aqi }} ({{ briefing.air_quality.category }})
+                        &nbsp;&bull;&nbsp; PM2.5: {{ "%.1f"|format(briefing.air_quality.pm2_5) }} &micro;g/m&sup3;
+                        &nbsp;&bull;&nbsp; PM10: {{ "%.1f"|format(briefing.air_quality.pm10) }} &micro;g/m&sup3;
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                {% endif %}
+              </table>
+            </td>
+          </tr>
+
+          <!-- 4. TRAVEL GUIDANCE & 5. UMBRELLA RECOMMENDATION -->
+          <tr>
+            <td class="section-pad" style="padding-top: 10px; padding-bottom: 10px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td class="two-col-cell">
+                    <div class="card" style="height: 100%; background-color: #eff6ff; border-color: #bfdbfe;">
+                      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #1d4ed8;">
+                        Umbrella Recommendation
+                      </div>
+                      <div style="font-size: 15px; font-weight: 700; color: #1e3a8a; margin: 6px 0 4px 0;">
+                        {{ briefing.guidance.umbrella_status }}
+                      </div>
+                      <div style="font-size: 12.5px; line-height: 1.5; color: #1e40af;">
+                        {{ briefing.guidance.umbrella_reason }}
+                      </div>
+                    </div>
+                  </td>
+                  <td class="two-col-cell">
+                    <div class="card" style="height: 100%;">
+                      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #475569;">
+                        Travel Guidance
+                      </div>
+                      <div style="font-size: 13px; line-height: 1.55; color: #334155; margin-top: 6px;">
+                        {{ briefing.guidance.travel_guidance }}
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- 6. CAR AND BIKE TRAVEL SUGGESTIONS -->
+          <tr>
+            <td class="section-pad" style="padding-top: 6px; padding-bottom: 10px;">
+              <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; margin-bottom: 8px;">
+                Car &amp; Bike Travel Suggestions
+              </div>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td class="two-col-cell">
+                    <div class="card">
+                      <div style="font-size: 12px; font-weight: 700; color: #0f172a; margin-bottom: 5px;">
+                        Car Commute
+                      </div>
+                      <div style="font-size: 12.5px; line-height: 1.5; color: #334155;">
+                        {{ briefing.guidance.car_suggestion }}
+                      </div>
+                    </div>
+                  </td>
+                  <td class="two-col-cell">
+                    <div class="card">
+                      <div style="font-size: 12px; font-weight: 700; color: #0f172a; margin-bottom: 5px;">
+                        Bike / Two-Wheeler
+                      </div>
+                      <div style="font-size: 12.5px; line-height: 1.5; color: #334155;">
+                        {{ briefing.guidance.bike_suggestion }}
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- 7. CLOTHING & 8. HEALTH/UV PRECAUTIONS -->
+          <tr>
+            <td class="section-pad" style="padding-top: 6px; padding-bottom: 10px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td class="two-col-cell">
+                    <div class="card">
+                      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; margin-bottom: 6px;">
+                        Clothing Recommendations
+                      </div>
+                      <div style="font-size: 12.5px; line-height: 1.55; color: #334155;">
+                        {{ briefing.guidance.clothing_recommendation }}
+                      </div>
+                    </div>
+                  </td>
+                  <td class="two-col-cell">
+                    <div class="card">
+                      <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; margin-bottom: 6px;">
+                        Health &amp; UV Precautions
+                      </div>
+                      <div style="font-size: 12.5px; line-height: 1.55; color: #334155;">
+                        {{ briefing.guidance.health_uv_precautions }}
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- 9. BEST TIME TO GO OUTSIDE -->
+          <tr>
+            <td class="section-pad" style="padding-top: 6px; padding-bottom: 14px;">
+              <div style="background-color: #ecfdf5; border: 1px solid #a7f3d0; border-left: 4px solid #059669; border-radius: 10px; padding: 14px 16px;">
+                <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #047857;">
+                  Best Time to Go Outside Today
+                </div>
+                <div style="font-size: 17px; font-weight: 700; color: #064e3b; margin: 4px 0;">
+                  {{ briefing.guidance.best_time_window }}
+                </div>
+                <div style="font-size: 12.5px; line-height: 1.5; color: #065f46;">
+                  {{ briefing.guidance.best_time_reason }}
+                </div>
+              </div>
+            </td>
+          </tr>
+
+          <!-- 3. HOURLY FORECAST TABLE (NEXT 24 HOURS) -->
+          <tr>
+            <td class="section-pad" style="padding-top: 6px; padding-bottom: 24px;">
+              <div style="font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; margin-bottom: 10px;">
+                24-Hour Hourly Forecast (IST)
+              </div>
+              <table role="presentation" class="forecast-table" width="100%" cellspacing="0" cellpadding="0" style="border: 1px solid #e2e8f0; border-radius: 8px; overflow: hidden;">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Condition</th>
+                    <th>Temp</th>
+                    <th>Feels</th>
+                    <th>Rain %</th>
+                    <th>Rain</th>
+                    <th>Wind</th>
+                    <th>UV</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for hour in briefing.hourly_24h %}
+                  <tr class="{{ 'forecast-row-alt' if loop.index is even else '' }}">
+                    <td style="font-weight: 600; white-space: nowrap;">{{ hour.time_label }}</td>
+                    <td>{{ hour.condition }}</td>
+                    <td style="white-space: nowrap;">{{ "%.1f"|format(hour.temperature_c) }}&deg;C</td>
+                    <td style="white-space: nowrap;">{{ "%.1f"|format(hour.feels_like_c) }}&deg;C</td>
+                    <td style="color: {{ '#0369a1' if hour.rain_probability_pct >= 40 else '#334155' }}; font-weight: {{ '700' if hour.rain_probability_pct >= 40 else '400' }};">
+                      {{ hour.rain_probability_pct }}%
+                    </td>
+                    <td style="white-space: nowrap;">{{ "%.1f"|format(hour.rainfall_mm) }} mm</td>
+                    <td style="white-space: nowrap;">{{ "%.0f"|format(hour.wind_speed_kmh) }} km/h</td>
+                    <td>{{ "%.1f"|format(hour.uv_index) }}</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </td>
+          </tr>
+
+          <!-- FOOTER -->
+          <tr>
+            <td style="background-color: #f8fafc; border-top: 1px solid #e2e8f0; padding: 14px 24px; text-align: center; font-size: 11.5px; color: #64748b;">
+              Automated Weather Briefing System &bull; Data: Open-Meteo ({{ briefing.city_name }}) &bull; Scheduled 7:00 AM IST
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

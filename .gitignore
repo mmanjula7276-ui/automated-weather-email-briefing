@@ -1,0 +1,22 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Virtual Environments
+.venv/
+venv/
+env/
+
+# Python Caches & Tests
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Runtime Logs & State
+logs/
+*.log
+state/
+*.tmp
+*.lock
